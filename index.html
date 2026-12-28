@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>وكيل الأحياء — يوسف أحمد</title>
+  <style>
+    :root {
+      --bg: #071312;
+      --panel: #0e2220;
+      --panel-2: #132e2b;
+      --accent: #2dd4bf;
+      --accent-2: #34d399;
+      --text: #ecfdf5;
+      --muted: #99f6e4;
+      --border: rgba(45, 212, 191, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #10312d 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .cells {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .cell {
+      position: absolute;
+      border-radius: 50%;
+      border: 1.5px solid rgba(45, 212, 191, 0.22);
+      background: radial-gradient(circle at 30% 30%, rgba(52, 211, 153, 0.16), transparent 70%);
+      animation: floatCell 14s ease-in-out infinite;
+    }
+
+    .cell:nth-child(1) { width: 120px; height: 120px; top: 8%; right: 6%; animation-delay: 0s; }
+    .cell:nth-child(2) { width: 70px; height: 70px; top: 58%; left: 8%; animation-delay: -4s; }
+    .cell:nth-child(3) { width: 95px; height: 95px; bottom: 12%; right: 18%; animation-delay: -8s; }
+
+    @keyframes floatCell {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-18px) scale(1.06); }
+    }
+
+    header {
+      position: relative;
+      z-index: 1;
+      padding: 14px 18px;
+      background: rgba(14, 34, 32, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand h1 { font-size: 1.05rem; font-weight: 700; }
+    .brand p { font-size: 0.8rem; color: var(--muted); }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(45, 212, 191, 0.14);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg {
+      max-width: 88%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      line-height: 1.65;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #0f766e, #059669);
+      color: #fff;
+      border-bottom-left-radius: 4px;
+    }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      padding: 12px;
+      background: rgba(14, 34, 32, 0.94);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus { border-color: var(--accent); }
+
+    button {
+      padding: 0 18px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04201d;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="cells" aria-hidden="true">
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <h1>وكيل الأحياء — يوسف أحمد</h1>
+      <p>شرح عراقي • مصطلحات دقيقة • مصدر مختصر</p>
+    </div>
+    <span class="badge">بس للأحياء</span>
+  </header>
+
+  <main id="chat">
+    <div class="msg bot">هلا يوسف! اسألني أي شي بالأحياء (خلية، وراثة، فسلجة، بيئة، تصنيف) وأجاوبك بمصطلحات دقيقة ومصدر مختصر.</div>
+  </main>
+
+  <footer>
+    <input id="input" type="text" placeholder="اكتب سؤالك بالأحياء..." autocomplete="off" />
+    <button id="send" type="button">إرسال</button>
+  </footer>
+
+  <script>
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("input");
+    const sendBtn = document.getElementById("send");
+
+    function addMsg(text, role) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+      return div;
+    }
+
+    async function sendMessage() {
+      const message = input.value.trim();
+      if (!message) return;
+
+      input.value = "";
+      addMsg(message, "user");
+      sendBtn.disabled = true;
+      const loading = addMsg("جاي أفحص المصدر...", "bot");
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message })
+        });
+        const data = await res.json();
+        loading.textContent = data.reply || data.error || "ما رجع رد.";
+      } catch {
+        loading.textContent = "صار خطأ بالاتصال بالسيرفر.";
+      } finally {
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+  </script>
+</body>
+</html>
